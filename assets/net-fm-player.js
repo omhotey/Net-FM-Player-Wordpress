@@ -118,8 +118,11 @@
     var icyTransport = null;
     var icyUnavailable = false;
     var icyData = null;
+    var icyDataAt = 0;
     var icyTitle = '';
     var icySequence = 0;
+    var icyTrackStartedAt = 0;
+    var icyInitialTrack = false;
     var icyPreparing = false;
     var explicitlyPaused = false;
     var hasMetadata = false;
@@ -131,6 +134,7 @@
     var tonearmClockRunning = false;
     var tonearmNeedsPlaybackSync = false;
     var tonearmFrame = null;
+    var tonearmReturnAnimation = null;
     var tonearmLastBaseAngle = TONEARM_START_ANGLE;
     var currentTrackKey = '';
     var pendingTrackKey = '';
@@ -908,6 +912,7 @@
     }
 
     function resumeTonearmClock() {
+      if (tonearmReturnAnimation && tonearmReturnAnimation.playState === 'paused') tonearmReturnAnimation.play();
       if (!tonearmClockInitialized || !(trackDuration > 0)) return;
       tonearmClockRunning = true;
       tonearmFrameAt = performance.now();
@@ -915,6 +920,7 @@
     }
 
     function pauseTonearmClock() {
+      if (tonearmReturnAnimation && tonearmReturnAnimation.playState === 'running') tonearmReturnAnimation.pause();
       if (trackEndTimer) {
         window.clearTimeout(trackEndTimer);
         trackEndTimer = null;
@@ -1229,7 +1235,7 @@
           if (tonearmClockRunning) tonearmFrameAt = performance.now();
         }
 
-        if (root.classList.contains('is-playing') && !trackChangeActive && !trackEndReached) {
+        if (root.classList.contains('is-playing') && !root.classList.contains('is-buffering') && !audio.paused && !trackChangeActive && !trackEndReached) {
           if (!tonearmClockRunning) resumeTonearmClock();
           else startTonearmAnimation();
         }
@@ -1346,16 +1352,42 @@
     }
 
     function decodeIcy(bytes) {
-      try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-      catch (_) { return new TextDecoder('windows-1251').decode(bytes); }
+      var decoded;
+      try { decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch (_) { decoded = new TextDecoder('windows-1251').decode(bytes); }
+      return repairMetadataEncoding(decoded);
     }
 
     function icyMatch(text) {
       return typeof window.NetFmMatchTrack === 'function' ? window.NetFmMatchTrack(text, icyData) : null;
     }
 
+    function syncIcyTonearm(entry) {
+      var duration = Number(entry && entry.duration);
+      if (!(duration > 0) || tonearmClockInitialized) return;
+      var elapsed = Math.max(0, audio.currentTime - icyTrackStartedAt);
+      // The first ICY label identifies the current song, not its beginning.
+      // API time is only an estimate of audible progress: account for buffered
+      // audio when available and never treat history or the queue as current.
+      if (icyInitialTrack && icyData && entry === icyData.now_playing && Number.isFinite(Number(entry.elapsed))) {
+        var buffered = 0;
+        try {
+          if (audio.buffered.length) buffered = Math.max(0, audio.buffered.end(audio.buffered.length - 1) - audio.currentTime);
+        } catch (_) { /* A detached MediaSource has no readable range. */ }
+        elapsed = Math.max(0, Number(entry.elapsed) + Math.max(0, (Date.now() - icyDataAt) / 1000) - buffered);
+      }
+      tonearmNeedsPlaybackSync = false;
+      syncTonearm({ duration: duration, elapsed: Math.min(duration, elapsed) });
+    }
+
     function applyIcyTrack(text) {
       if (!icyTransport || !icyTransport.active || !playRequested) return;
+      if (icyTitle === text) return;
+      icyInitialTrack = !icyTitle;
+      icyTrackStartedAt = audio.currentTime;
+      var arm = root.querySelector('.nfp__vinyl-arm');
+      var before = !icyInitialTrack && arm && !reduceMotion && typeof arm.animate === 'function' ? window.getComputedStyle(arm).transform : '';
+      if (tonearmReturnAnimation) { tonearmReturnAnimation.cancel(); tonearmReturnAnimation = null; }
       icyTitle = text;
       icyPreparing = false;
       var entry = icyMatch(text);
@@ -1375,13 +1407,19 @@
       trackChangeActive = false;
       trackEndReached = false;
       resetTonearmClock();
+      if (before && before !== 'none') {
+        var after = window.getComputedStyle(arm).transform;
+        if (after && after !== before) {
+          tonearmReturnAnimation = arm.animate([{ transform: before }, { transform: after }], { duration: 520, easing: 'ease-out' });
+          if (audio.paused || root.classList.contains('is-buffering')) tonearmReturnAnimation.pause();
+        }
+      }
       title.textContent = nextTitle;
       artist.textContent = nextArtist;
       updateAccessibleTrack(nextTitle, nextArtist);
       setCover('');
       if (song.art) setCover(song.art);
-      var duration = Number(entry && entry.duration);
-      if (duration > 0) syncTonearm({ duration: duration, elapsed: 0 });
+      syncIcyTonearm(entry);
     }
 
     function stopIcy() {
@@ -1407,7 +1445,6 @@
           onPrepare: function (text) {
             var match = icyMatch(text);
             if (match && match.song && match.song.art) preloadCover(match.song.art, true);
-            if (icyTitle) { icyPreparing = true; returnTonearmToStart(); }
           },
           onFailure: function () {
             if (!playRequested || destroyed || icyTransport !== transport) return;
@@ -1437,6 +1474,9 @@
     function play() {
       showError(false);
       showStatus('');
+      // Retry the synchronized transport only on a fresh user action; the
+      // immediate fallback remains bounded and does not interrupt live audio.
+      icyUnavailable = false;
       reconnects = 0;
       fallbackAttempted = false;
       tonearmNeedsPlaybackSync = true;
@@ -1567,6 +1607,7 @@
     streamButtons.forEach(function (button) {
       button.addEventListener('click', function () {
         var requestedStream = button.getAttribute('data-nfp-stream');
+        icyUnavailable = false;
         streamKey = requestedStream === 'secondary' || requestedStream === 'hls' ? requestedStream : 'primary';
         showStatus('');
         clearStalledTimer();
@@ -1612,6 +1653,7 @@
         .then(function (data) {
           if (destroyed || requestId !== metadataRequestId) return;
           icyData = data;
+          icyDataAt = Date.now();
           if (!fallbackAttempted) showStatus('');
           var nowPlaying = data && data.now_playing ? data.now_playing : {};
           var song = nowPlaying.song || {};
@@ -1643,6 +1685,7 @@
           if (icyTransport && icyTransport.active) {
             var audible = icyTitle && icyMatch(icyTitle);
             if (audible && audible.song && audible.song.art && currentArt !== audible.song.art && !pendingArt) setCover(audible.song.art);
+            if (audible) syncIcyTonearm(audible);
             prepareNextTrack(data && data.playing_next ? data.playing_next : null);
             hasMetadata = true;
             return;

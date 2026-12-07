@@ -68,10 +68,10 @@
           if (!Number.isSafeInteger(interval) || interval < 1024 || interval > 16777216) throw new Error('ICY metadata unavailable');
           var demux = new root.NetFmIcyDemux(interval, function (bytes) { frames.push(bytes); }, function (bytes, offset) {
             var text = self.callbacks.decode(bytes).replace(/\0+$/, '');
-            var result = /StreamTitle='([^']*)'/.exec(text);
-            if (result && result[1]) {
+            var title = root.NetFmIcyDemux.parseTitle(text);
+            if (title) {
               if (pending.length >= 256) throw new Error('ICY metadata queue full');
-              pending.push({ offset: offset, text: result[1] });
+              pending.push({ offset: offset, text: title });
             }
           });
           var reader = response.body.getReader();

@@ -13,6 +13,13 @@
     this.onMetadata = onMetadata;
   }
 
+  // A title may itself contain apostrophes; the field ends at the closing
+  // quote followed by a semicolon, not at the first apostrophe in its value.
+  IcyDemux.parseTitle = function (text) {
+    var match = /(?:^|;)\s*StreamTitle='([\s\S]*?)';(?=\s*(?:[A-Za-z][\w-]*='|$))/i.exec(String(text).replace(/\0+$/, ''));
+    return match ? match[1].replace(/\\'/g, "'") : null;
+  };
+
   IcyDemux.prototype.push = function (chunk) {
     if (!(chunk instanceof Uint8Array)) throw new TypeError('Expected byte array');
     var position = 0;

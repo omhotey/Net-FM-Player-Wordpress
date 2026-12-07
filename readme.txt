@@ -4,7 +4,7 @@ Tags: radio, azuracast, audio, streaming, elementor
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.2
-Stable tag: 0.3.2
+Stable tag: 0.3.10
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,20 @@ The plugin requests the configured AzuraCast Now Playing endpoint directly from 
 4. Insert `[net_fm_player]`, the NET FM Player block, or the Elementor widget.
 
 == Changelog ==
+
+= 0.3.10 =
+* Сброс прочитанности сообщений при принудительном обновлении кэша браузера.
+
+= 0.3.5 =
+* Выровнена иконка закрытия панели сообщений.
+
+= 0.3.4 =
+* Добавлены сообщения радио, управление публикацией, станциями и сроками показа.
+* Добавлена панель сообщений в плеер, включая адаптацию для мобильных экранов.
+* Улучшены обработка кодировок ICY и восстановление после ошибки потока.
+
+= 0.3.3 =
+* Улучшена работа тонарма с метаданными ICY и начальной позицией трека.
 
 = 0.3.2 =
 * Corrected settings saving on a new installation and manual update checks.

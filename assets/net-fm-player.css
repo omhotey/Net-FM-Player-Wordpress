@@ -66,6 +66,7 @@
 .nfp--layout-horizontal .nfp__head {
   grid-column: 2 !important;
   grid-row: 1 !important;
+  align-self: start !important;
 }
 
 .nfp--layout-horizontal .nfp__info {
@@ -1507,4 +1508,167 @@
 .nfp .nfp__copy-track:focus-visible { outline: 3px solid #9c3e2b !important; outline-offset: 2px !important; }
 @media (prefers-reduced-motion: reduce) {
   .nfp .nfp__title-window.is-overflowing .nfp__title { animation: none !important; }
+  .nfp .nfp__info .nfp__track .nfp__title-window .nfp__title {
+    width: auto !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    text-wrap: wrap !important;
+    overflow-wrap: anywhere !important;
+  }
 }
+
+/* Messages occupy the record side while preserving the controls beside it. */
+.nfp { position: relative !important; }
+.nfp .nfp__messages { position: absolute !important; z-index: 30 !important; inset: 0 !important; pointer-events: none !important; }
+.nfp .nfp__messages-toggle { position: absolute !important; top: clamp(18px, 4vw, 30px) !important; left: clamp(18px, 4vw, 30px) !important; width: 42px !important; height: 42px !important; display: grid !important; place-items: center !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #332b20 !important; cursor: pointer !important; box-shadow: none !important; pointer-events: auto !important; }
+.nfp .nfp__messages-toggle span { display: block !important; width: 23px !important; height: 23px !important; filter: none !important; }
+.nfp .nfp__messages-toggle svg { display: block !important; width: 100% !important; height: 100% !important; stroke: currentColor !important; stroke-width: 1.8 !important; stroke-linecap: round !important; stroke-linejoin: round !important; }
+.nfp .nfp__messages-toggle.has-unread span { animation: nfp-unread-turn 12s ease-in-out infinite !important; }
+.nfp .nfp__messages-toggle, .nfp .nfp__station-menu .nfp__menu-slot { border: 1px solid rgba(255, 247, 225, .36) !important; border-radius: 14px !important; background: #d8caad !important; color: #2b241c !important; box-shadow: 6px 7px 13px rgba(96, 71, 39, .22), -4px -5px 9px rgba(255, 255, 255, .46), inset 1px 1px rgba(255, 255, 255, .28) !important; }
+.nfp .nfp__station-menu .nfp__menu-slot i { box-shadow: none !important; }
+.nfp .nfp__messages-toggle[hidden], .nfp .nfp__messages-panel[hidden] { display: none !important; }
+.nfp .nfp__messages-panel { position: absolute !important; inset: 0 auto 0 0 !important; width: 47% !important; height: 100% !important; max-height: none !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; padding: 22px 20px 18px !important; border: 0 !important; border-radius: 21px 0 0 21px !important; background: linear-gradient(135deg, rgba(255,255,255,.5), transparent 44%), var(--nfp-player-background, linear-gradient(145deg, #eadfc9, #c8b898)) !important; color: #30271f !important; box-shadow: inset -1px 0 rgba(78, 54, 35, .18) !important; text-align: left !important; pointer-events: auto !important; animation: nfp-messages-enter 260ms cubic-bezier(.2,.7,.2,1) both !important; }
+.nfp .nfp__messages-header { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; padding-bottom: 12px !important; margin-bottom: 12px !important; border-bottom: 0 !important; }
+.nfp .nfp__messages-header strong { font-size: 17px !important; line-height: 1.2 !important; letter-spacing: -.01em !important; }
+.nfp .nfp__messages-header button { display: grid !important; place-items: center !important; color: #403127 !important; background: rgba(248, 242, 228, .42) !important; border: 1px solid rgba(91, 62, 39, .2) !important; border-radius: 50% !important; padding: 0 !important; font-size: 23px !important; line-height: 1 !important; width: 36px !important; height: 36px !important; min-width: 36px !important; cursor: pointer !important; transition: background-color 160ms ease, transform 160ms ease !important; }
+.nfp .nfp__messages-header button:hover { background: #f8f2e4 !important; transform: scale(1.05) !important; }
+.nfp .nfp__messages-header [data-nfp-messages-close] svg { display: block !important; width: 14px !important; height: 14px !important; fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; stroke-linecap: round !important; }
+.nfp .nfp__messages-tabs { display: flex !important; align-items: center !important; gap: 5px !important; min-width: 0 !important; }
+.nfp .nfp__messages-header .nfp__messages-tabs button { display: block !important; width: auto !important; min-width: 0 !important; height: auto !important; min-height: 36px !important; padding: 8px 10px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; color: #615747 !important; font-size: 13px !important; font-weight: 700 !important; line-height: 1.2 !important; white-space: nowrap !important; }
+.nfp .nfp__messages-header .nfp__messages-tabs button[aria-pressed="true"] { background: #fffdf9 !important; color: #215e3b !important; box-shadow: 0 2px 6px rgba(67,45,28,.14) !important; }
+.nfp .nfp__messages-header .nfp__messages-tabs button:hover { background: rgba(255,253,249,.7) !important; transform: none !important; }
+.nfp .nfp__messages-empty { margin: 18px 4px !important; color: #655b4e !important; font-size: 14px !important; }
+.nfp .nfp__messages-list { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overscroll-behavior: contain !important; padding: 2px 0 !important; margin: 0 -10px !important; scrollbar-gutter: stable both-edges !important; scrollbar-width: thin !important; scrollbar-color: transparent transparent !important; }
+.nfp .nfp__messages-list::-webkit-scrollbar { width: 6px !important; }
+.nfp .nfp__messages-list.is-scrolling { scrollbar-color: #9b876d transparent !important; }
+.nfp .nfp__messages-list::-webkit-scrollbar-thumb { background: transparent !important; border-radius: 10px !important; }
+.nfp .nfp__messages-list.is-scrolling::-webkit-scrollbar-thumb { background: #9b876d !important; }
+.nfp .nfp__message-card { border: 1px solid rgba(100, 72, 48, .2) !important; border-radius: 11px !important; background: #fffdf9 !important; box-shadow: 0 3px 10px rgba(67, 45, 28, .09) !important; margin: 0 0 10px !important; padding: 13px 14px !important; font-size: 14px !important; line-height: 1.45 !important; overflow-wrap: anywhere !important; }
+.nfp .nfp__message-card summary { position: relative !important; display: block !important; list-style: none !important; padding: 0 23px 0 0 !important; cursor: pointer !important; color: #30271f !important; }
+.nfp .nfp__message-card summary::-webkit-details-marker { display: none !important; }
+.nfp .nfp__message-card summary::marker { content: '' !important; }
+.nfp .nfp__message-card summary::after { content: '' !important; position: absolute !important; right: 2px !important; top: 5px !important; width: 8px !important; height: 8px !important; border-right: 2px solid #765d49 !important; border-bottom: 2px solid #765d49 !important; transform: rotate(-45deg) !important; transition: transform 160ms ease !important; }
+.nfp .nfp__message-card[open] summary::after { transform: rotate(45deg) !important; }
+.nfp .nfp__message-card strong { font-size: 15px !important; line-height: 1.35 !important; }
+.nfp .nfp__message-summary { display: block !important; margin-top: 5px !important; color: #64584a !important; }
+.nfp .nfp__message-pin { display: inline-block !important; position: relative !important; width: 12px !important; height: 13px !important; margin-left: 8px !important; vertical-align: -1px !important; color: #76533a !important; }
+.nfp .nfp__message-pin::before { content: '' !important; position: absolute !important; left: 3px !important; top: 0 !important; width: 6px !important; height: 7px !important; border: 1.5px solid currentColor !important; border-radius: 5px 5px 0 0 !important; }
+.nfp .nfp__message-pin::after { content: '' !important; position: absolute !important; left: 1px !important; bottom: 0 !important; width: 10px !important; height: 8px !important; border-radius: 2px !important; background: currentColor !important; }
+.nfp .nfp__message-card[data-unread="true"] { background: #f3faf1 !important; border-color: #b7d3b8 !important; }
+.nfp .nfp__message-body { white-space: pre-wrap !important; overflow-wrap: anywhere !important; margin: 12px 0 4px !important; padding-top: 0 !important; border-top: 0 !important; animation: nfp-message-content-enter 180ms ease-out both !important; }
+.nfp .nfp__message-card a { color: #145b35 !important; text-decoration: underline !important; overflow-wrap: anywhere !important; }
+.nfp .nfp__message-image { display: block !important; width: 100% !important; max-height: 180px !important; object-fit: cover !important; border-radius: 8px !important; margin: 10px 0 !important; }
+.nfp .nfp__message-body img { display: block !important; max-width: 100% !important; height: auto !important; border-radius: 8px !important; margin: 10px 0 !important; }
+.nfp .nfp__message-body p { margin: 0 0 10px !important; }
+.nfp .nfp__message-card a { display: inline-block !important; padding: 8px 12px !important; margin-top: 6px !important; border-radius: 8px !important; background: #dceade !important; font-weight: 700 !important; }
+.nfp .nfp__message-card > a { text-decoration: none !important; }
+.nfp .nfp__message-body a { display: inline !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+.nfp .nfp__message-card .nfp__message-read { display: block !important; width: auto !important; min-width: 0 !important; min-height: 36px !important; height: auto !important; margin: 12px 0 0 auto !important; padding: 8px 12px !important; border: 1px solid #9cad9d !important; border-radius: 10px !important; background: #e4eee2 !important; color: #15583a !important; font-size: 13px !important; font-weight: 700 !important; line-height: 1.25 !important; }
+.nfp .nfp__message-card .nfp__message-read:hover { background: #d3e6d5 !important; box-shadow: none !important; }
+.nfp .nfp__messages :focus-visible { outline: 3px solid #18864a !important; outline-offset: 2px !important; }
+@keyframes nfp-unread-turn {
+  0%, 84% { transform: rotateY(0); color: #2b241c; }
+  90% { color: #16884b; }
+  96% { transform: rotateY(360deg); color: #16884b; }
+  100% { transform: rotateY(360deg); color: #2b241c; }
+}
+@keyframes nfp-messages-enter { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes nfp-message-content-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .nfp .nfp__messages-panel, .nfp .nfp__message-body, .nfp .nfp__messages-toggle.has-unread span { animation: none !important; }
+  .nfp .nfp__messages-header button { transition: none !important; }
+}
+@container nfp-player (max-width: 640px) {
+  .nfp .nfp__messages-panel { top: 64px !important; bottom: auto !important; width: 100% !important; height: min(380px, calc(100cqi - 34px), calc(100% - 64px)) !important; border-radius: 0 !important; }
+  .nfp .nfp__messages-toggle { top: 16px !important; left: 16px !important; }
+  .nfp .nfp__head { padding-left: 52px !important; }
+  .nfp .nfp__head:before { left: 52px !important; }
+  .nfp .nfp__count { flex: 0 0 auto !important; }
+}
+.nfp--layout-vertical .nfp__messages-panel { top: 64px !important; bottom: auto !important; width: 100% !important; height: min(380px, calc(100cqi - 34px), calc(100% - 64px)) !important; border-radius: 0 !important; }
+.nfp--layout-vertical .nfp__head { padding-left: 52px !important; }
+.nfp--layout-vertical .nfp__head:before { left: 52px !important; }
+
+/* Interaction feedback for the vinyl controls. */
+.nfp--theme-vinyl .nfp__messages-toggle { background: #e9dfcc !important; }
+.nfp--theme-vinyl :is(.nfp__messages-toggle, .nfp__menu-slot, .nfp__mute, .nfp__play, .nfp__quality button, .nfp__station-list button, .nfp__messages-header button, .nfp__message-card summary) { transition: background-color 160ms ease, box-shadow 160ms ease, filter 160ms ease, transform 160ms ease !important; }
+@media (hover: hover) {
+  .nfp--theme-vinyl :is(.nfp__messages-toggle, .nfp__station-menu .nfp__menu-slot, .nfp__mute):hover { filter: brightness(1.05) !important; box-shadow: 4px 5px 10px rgba(96, 71, 39, .26), -3px -4px 8px rgba(255,255,255,.55), inset 1px 1px rgba(255,255,255,.35) !important; }
+  .nfp--theme-vinyl .nfp__play:hover { filter: brightness(1.1) !important; }
+  .nfp--theme-vinyl .nfp__quality button:not(.is-active):hover, .nfp--theme-vinyl .nfp__station-list button:not([aria-current]):hover { background: rgba(255,255,255,.32) !important; }
+  .nfp--theme-vinyl .nfp__quality button.is-active:hover { filter: brightness(1.15) !important; }
+  .nfp--theme-vinyl .nfp__message-card summary:hover { color: #17613c !important; }
+}
+.nfp--theme-vinyl :is(.nfp__messages-toggle, .nfp__station-menu .nfp__menu-slot, .nfp__mute):active { box-shadow: inset 3px 3px 7px rgba(96,71,39,.25), inset -2px -2px 6px rgba(255,255,255,.5) !important; }
+.nfp--theme-vinyl :is(button, summary, a):focus-visible { outline: 3px solid #176a40 !important; outline-offset: 3px !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nfp--theme-vinyl :is(.nfp__messages-toggle, .nfp__menu-slot, .nfp__mute, .nfp__play, .nfp__quality button, .nfp__station-list button, .nfp__messages-header button, .nfp__message-card summary) { transition: none !important; }
+  .nfp .nfp__message-card summary::after { transition: none !important; }
+}
+
+/* In stacked layouts the header is a centered group between equal button slots. */
+@container nfp-player (max-width: 640px) {
+  .nfp .nfp__messages-toggle { top: clamp(18px, 4vw, 28px) !important; left: clamp(18px, 4vw, 28px) !important; }
+  .nfp .nfp__head { min-height: 42px !important; justify-content: flex-start !important; gap: 4px !important; padding: 0 50px 0 0 !important; }
+  .nfp .nfp__head:before { position: static !important; flex: 0 0 10px !important; margin: 0 5px 0 0 !important; }
+  .nfp .nfp__count { flex: 0 0 auto !important; padding-left: 0 !important; }
+  .nfp .nfp__station-label { flex: 0 1 auto !important; }
+  .nfp .nfp__head > .nfp__station-menu, .nfp .nfp__head > .nfp__menu-slot { position: absolute !important; right: 0 !important; top: 0 !important; margin: 0 !important; }
+  .nfp .nfp__messages-panel { top: calc(clamp(18px, 4vw, 28px) + 48px) !important; height: min(380px, calc(100cqi - 34px), calc(100% - clamp(18px, 4vw, 28px) - 48px)) !important; }
+}
+.nfp--layout-vertical .nfp__messages-toggle { top: clamp(18px, 4vw, 28px) !important; left: clamp(18px, 4vw, 28px) !important; }
+.nfp--layout-vertical .nfp__head { min-height: 42px !important; justify-content: flex-start !important; gap: 4px !important; padding: 0 50px 0 0 !important; }
+.nfp--layout-vertical .nfp__head:before { position: static !important; flex: 0 0 10px !important; margin: 0 5px 0 0 !important; }
+.nfp--layout-vertical .nfp__count { flex: 0 0 auto !important; padding-left: 0 !important; }
+.nfp--layout-vertical .nfp__station-label { flex: 0 1 auto !important; }
+.nfp--layout-vertical .nfp__head > .nfp__station-menu, .nfp--layout-vertical .nfp__head > .nfp__menu-slot { position: absolute !important; right: 0 !important; top: 0 !important; margin: 0 !important; }
+.nfp--layout-vertical .nfp__messages-panel { top: calc(clamp(18px, 4vw, 28px) + 48px) !important; height: min(380px, calc(100cqi - 34px), calc(100% - clamp(18px, 4vw, 28px) - 48px)) !important; }
+
+/* In stacked layouts messages occupy the player and are opened from its menu. */
+.nfp .nfp__single-menu, .nfp .nfp__menu-messages, .nfp .nfp__menu-messages[hidden] { display: none !important; }
+@container nfp-player (max-width: 640px) {
+  .nfp .nfp__single-menu { display: block !important; }
+  .nfp .nfp__menu-messages:not([hidden]) { display: block !important; }
+  .nfp .nfp__messages-toggle { display: none !important; }
+  .nfp .nfp__messages-panel { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: inherit !important; background: linear-gradient(135deg, #f1e9d8, #cbbc9e) !important; }
+  .nfp .nfp__menu-slot.has-unread::after { content: '' !important; position: absolute !important; top: -3px !important; right: -3px !important; width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #19bc62 !important; border: 2px solid #e8ddc8 !important; box-shadow: 0 0 8px rgba(25,188,98,.5) !important; }
+}
+.nfp--layout-vertical .nfp__single-menu { display: block !important; }
+.nfp--layout-vertical .nfp__menu-messages:not([hidden]) { display: block !important; }
+.nfp--layout-vertical .nfp__messages-toggle { display: none !important; }
+.nfp--layout-vertical .nfp__messages-panel { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: inherit !important; background: linear-gradient(135deg, #f1e9d8, #cbbc9e) !important; }
+.nfp--layout-vertical .nfp__menu-slot.has-unread::after { content: '' !important; position: absolute !important; top: -3px !important; right: -3px !important; width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #19bc62 !important; border: 2px solid #e8ddc8 !important; box-shadow: 0 0 8px rgba(25,188,98,.5) !important; }
+.nfp .nfp__menu-divider { height: 1px; margin: 5px 8px; background: rgba(100, 80, 55, .28); }
+.nfp .nfp__about-dialog { width: min(360px, calc(100vw - 48px)); padding: 24px; border: 1px solid rgba(100,80,55,.25); border-radius: 14px; background: #faf4e7; color: #292118; box-shadow: 0 12px 32px rgba(0,0,0,.25); }
+.nfp .nfp__about-dialog::backdrop { background: rgba(0,0,0,.4); }
+.nfp .nfp__about-dialog h2 { margin: 0 0 16px; font-size: 20px; }
+.nfp .nfp__about-dialog p { margin: 0 0 12px; }
+.nfp .nfp__about-dialog button { border: 0; border-radius: 8px; padding: 9px 14px; background: #e7d9bd; color: #292118; cursor: pointer; }
+.nfp .nfp__about-dialog button:focus-visible { outline: 2px solid #087443; outline-offset: 2px; }
+.nfp .nfp__station-list button[data-nfp-menu-messages] { position: relative; padding-right: 32px !important; }
+.nfp .nfp__station-list button[data-nfp-menu-messages].has-unread::after { content: ""; position: absolute; right: 14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #16c866; box-shadow: 0 0 0 3px rgba(22,200,102,.14); }
+.nfp .nfp__about-dialog { box-sizing: border-box !important; width: min(450px, calc(100vw - 36px)) !important; max-height: calc(100vh - 36px) !important; overflow: auto !important; padding: 22px !important; border: 1px solid rgba(94,72,43,.25) !important; border-radius: 16px !important; background: #f6eedf !important; color: #292118 !important; box-shadow: 0 12px 30px rgba(0,0,0,.22) !important; font-family: Arial, sans-serif !important; }
+.nfp .nfp__about-dialog::backdrop { background: rgba(32,25,17,.42); }
+.nfp .nfp__about-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nfp .nfp__about-heading h2 { margin: 0 !important; font-size: 22px !important; line-height: 1.2 !important; font-weight: 700 !important; color: #292118 !important; }
+.nfp .nfp__about-heading .nfp__about-close { width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; color: #514536 !important; font-size: 24px !important; line-height: 1 !important; cursor: pointer; }
+.nfp .nfp__about-heading .nfp__about-close:hover { background: #e7d9bd !important; }
+.nfp .nfp__about-dialog .nfp__about-version { margin: 0 !important; color: #6c5e4d !important; font-size: 13px !important; line-height: 1.4 !important; }
+.nfp .nfp__about-dialog .nfp__about-website { margin: 5px 0 0 !important; font-size: 14px !important; }
+.nfp .nfp__about-website a { color: #126e40 !important; text-decoration: underline !important; text-underline-offset: 2px; }
+.nfp .nfp__about-dialog .nfp__about-copy { margin: 13px 0 0 !important; color: #292118 !important; font-size: 14px !important; line-height: 1.4 !important; }
+.nfp .nfp__about-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.nfp .nfp__about-actions .nfp__about-donate { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 10px 13px; border: 1px solid #16884b; border-radius: 9px; color: #126e40 !important; font-size: 13.333px; font-weight: 700; text-decoration: none !important; }
+.nfp .nfp__about-actions .nfp__about-donate:hover { background: #e0ebd8; }
+.nfp .nfp__about-dialog :is(a,button):focus-visible { outline: 2px solid #116b40; outline-offset: 2px; }
+.nfp .nfp__station-list { scrollbar-width: thin !important; scrollbar-color: transparent transparent !important; }
+.nfp .nfp__station-list.is-scrolling { scrollbar-color: #9b876d transparent !important; }
+.nfp .nfp__station-list::-webkit-scrollbar { width: 6px !important; }
+.nfp .nfp__station-list::-webkit-scrollbar-track { background: transparent !important; }
+.nfp .nfp__station-list::-webkit-scrollbar-thumb { background: transparent !important; border-radius: 10px !important; }
+.nfp .nfp__station-list.is-scrolling::-webkit-scrollbar-thumb { background: #9b876d !important; }
+.nfp .nfp__station-list::-webkit-scrollbar-button { display: none !important; width: 0 !important; height: 0 !important; }
+.nfp .nfp__about-actions .nfp__about-donate { gap: 8px; background: #16884b !important; color: #fff !important; border-color: #16884b !important; }
+.nfp .nfp__about-actions .nfp__about-donate:hover { background: #116f3d !important; color: #fff !important; }
+.nfp .nfp__about-actions .nfp__about-donate:active { background: #0e6034 !important; }
+.nfp .nfp__about-heart { flex: 0 0 20px; width: 20px; font-size: 22px; line-height: 1; text-align: center; }

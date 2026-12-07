@@ -3,7 +3,7 @@
  * Plugin Name: NET FM Player for AzuraCast
  * Plugin URI: https://vibeservice.ru/
  * Description: AzuraCast and direct-stream radio player with shortcode, Gutenberg and Elementor integrations.
- * Version: 0.3.2
+ * Version: 0.3.10
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Author: Юрий Струк (omhotey)
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 final class Net_Fm_Player_Plugin
 {
-    public const VERSION = '0.3.2';
+    public const VERSION = '0.3.10';
     public const SHORTCODE = 'net_fm_player';
     public const OPTION_NAME = 'net_fm_player_options';
 
@@ -48,6 +48,8 @@ final class Net_Fm_Player_Plugin
         add_action('rest_api_init', [$this, 'register_station_api']);
         require_once __DIR__ . '/includes/class-net-fm-player-updater.php';
         Net_Fm_Player_Updater::register();
+        require_once __DIR__ . '/includes/class-net-fm-player-messages.php';
+        Net_Fm_Player_Messages::register();
     }
 
     public static function defaults()
@@ -135,6 +137,16 @@ final class Net_Fm_Player_Plugin
 
     public function register_settings_page()
     {
+        add_menu_page(
+            __('NET FM', 'net-fm-player'),
+            __('NET FM', 'net-fm-player'),
+            'manage_options',
+            'net-fm-player',
+            [$this, 'render_settings_page'],
+            'dashicons-controls-volumeon'
+        );
+        add_submenu_page('net-fm-player', __('Настройки плеера', 'net-fm-player'), __('Настройки плеера', 'net-fm-player'), 'manage_options', 'net-fm-player', [$this, 'render_settings_page']);
+        // Keep the previous settings URL functional for existing bookmarks and links.
         add_options_page(
             __('NET FM Player', 'net-fm-player'),
             __('NET FM Player', 'net-fm-player'),
@@ -142,6 +154,7 @@ final class Net_Fm_Player_Plugin
             'net-fm-player',
             [$this, 'render_settings_page']
         );
+        remove_submenu_page('options-general.php', 'net-fm-player');
     }
 
     public function register_settings()
@@ -158,7 +171,7 @@ final class Net_Fm_Player_Plugin
 
     public function enqueue_admin_assets($hook_suffix)
     {
-        if ($hook_suffix !== 'settings_page_net-fm-player') {
+        if (!in_array($hook_suffix, ['settings_page_net-fm-player', 'toplevel_page_net-fm-player'], true)) {
             return;
         }
 
@@ -488,12 +501,15 @@ JS,
             $dependencies[] = $handle;
         }
         wp_register_script('net-fm-player', $base_url . 'assets/net-fm-player.js', $dependencies, (string) filemtime($script_path), true);
+        wp_register_script('net-fm-cache-marker', $base_url . 'assets/net-fm-cache-marker.php', [], null, true);
+        wp_register_script('net-fm-messages', $base_url . 'assets/net-fm-messages.js', ['net-fm-player', 'net-fm-cache-marker'], (string) filemtime(__DIR__ . '/assets/net-fm-messages.js'), true);
     }
 
     public function enqueue_assets()
     {
         wp_enqueue_style('net-fm-player');
         wp_enqueue_script('net-fm-player');
+        wp_enqueue_script('net-fm-messages');
     }
 
     public function register_block()
@@ -679,10 +695,11 @@ JS,
                     $html = $this->render_shortcode($child);
                     $menu = '<div class="nfp__station-menu"><button class="nfp__menu-slot" type="button" data-nfp-menu-toggle aria-label="' . esc_attr__('Выбрать радиостанцию', 'net-fm-player') . '" aria-expanded="false"><i></i><i></i><i></i></button><div class="nfp__station-list" data-nfp-station-list hidden>';
                     foreach ($ids as $menu_id) {
-                        $menu .= '<button type="button" data-nfp-station-target="' . esc_attr($menu_id) . '"' . ($menu_id === $id ? ' aria-current="true"' : '') . '>' . esc_html($available_stations[$menu_id]['station_label']) . '</button>';
+                        $menu .= '<button type="button" data-nfp-station-target="' . esc_attr($menu_id) . '"' . ($menu_id === $id ? ' aria-current="true"' : '') . '>' . esc_html(trim(preg_replace('/\s+radio$/iu', '', $available_stations[$menu_id]['station_label']))) . '</button>';
                     }
+                    $menu .= '<div class="nfp__menu-divider" role="separator"></div><button type="button" class="nfp__menu-messages" data-nfp-menu-messages hidden>' . esc_html__('Новости', 'net-fm-player') . '</button><button type="button" data-nfp-menu-about>' . esc_html__('О приложении', 'net-fm-player') . '</button>';
                     $menu .= '</div></div>';
-                    $placeholder = '<button class="nfp__menu-slot" type="button" aria-label="' . esc_attr__('Выбрать радиостанцию', 'net-fm-player') . '" disabled><i></i><i></i><i></i></button>';
+                    $placeholder = '<div class="nfp__station-menu nfp__single-menu" data-nfp-message-only-menu><button class="nfp__menu-slot" type="button" data-nfp-menu-toggle aria-label="' . esc_attr__('Меню', 'net-fm-player') . '" aria-expanded="false"><i></i><i></i><i></i></button><div class="nfp__station-list" data-nfp-station-list hidden><button type="button" class="nfp__menu-messages" data-nfp-menu-messages hidden>' . esc_html__('Новости', 'net-fm-player') . '</button><button type="button" data-nfp-menu-about>' . esc_html__('О приложении', 'net-fm-player') . '</button></div></div>';
                     $html = str_replace($placeholder, $menu, $html);
                     if ($index === 0) {
                         $output .= $html . '</div>';
@@ -750,12 +767,16 @@ JS,
         ob_start();
         ?>
         <div class="nfp-container">
-            <div class="<?php echo esc_attr(implode(' ', $root_classes)); ?>" data-nfp data-config="<?php echo esc_attr($config_json); ?>"<?php echo $player_style ? ' style="' . esc_attr($player_style) . '"' : ''; ?>>
+            <div class="<?php echo esc_attr(implode(' ', $root_classes)); ?>" data-nfp data-nfp-version="<?php echo esc_attr(self::VERSION); ?>" data-config="<?php echo esc_attr($config_json); ?>" data-nfp-station-id="<?php echo esc_attr(sanitize_key($atts['station_shortcode']) ?: sanitize_key($atts['station'])); ?>" data-nfp-messages-url="<?php echo esc_url(apply_filters('net_fm_player_messages_url', 'https://net-fm.ru/wp-json/net-fm-player/v1/messages')); ?>"<?php echo $player_style ? ' style="' . esc_attr($player_style) . '"' : ''; ?>>
+            <div class="nfp__messages" data-nfp-messages>
+                <button class="nfp__messages-toggle" type="button" data-nfp-messages-toggle aria-label="<?php echo esc_attr__('Сообщения радио', 'net-fm-player'); ?>" aria-expanded="false" hidden><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg></span></button>
+                <section class="nfp__messages-panel" data-nfp-messages-panel aria-label="<?php echo esc_attr__('Сообщения радио', 'net-fm-player'); ?>" hidden><div class="nfp__messages-header"><div class="nfp__messages-tabs" aria-label="<?php echo esc_attr__('Раздел сообщений', 'net-fm-player'); ?>"><button type="button" data-nfp-messages-new aria-pressed="true"><?php echo esc_html__('Новые', 'net-fm-player'); ?></button><button type="button" data-nfp-messages-read aria-pressed="false"><?php echo esc_html__('Прочитанные', 'net-fm-player'); ?></button></div><button type="button" data-nfp-messages-close aria-label="<?php echo esc_attr__('Закрыть сообщения', 'net-fm-player'); ?>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nfp__messages-list" data-nfp-messages-list tabindex="0" aria-label="<?php echo esc_attr__('Список сообщений', 'net-fm-player'); ?>"></div></section>
+            </div>
             <div class="nfp__head">
                 <span class="nfp__count" data-nfp-count><?php echo esc_html($initial_count_label); ?></span>
                 <span class="nfp__station-label" data-nfp-station-label><?php echo esc_html($config['stationLabel']); ?></span>
                 <span class="nfp__live nfp__sr-only" data-nfp-live role="status" aria-live="polite"><?php echo esc_html($initial_live_label); ?></span>
-                <button class="nfp__menu-slot" type="button" aria-label="<?php echo esc_attr__('Выбрать радиостанцию', 'net-fm-player'); ?>" disabled><i></i><i></i><i></i></button>
+                <div class="nfp__station-menu nfp__single-menu" data-nfp-message-only-menu><button class="nfp__menu-slot" type="button" data-nfp-menu-toggle aria-label="<?php echo esc_attr__('Меню', 'net-fm-player'); ?>" aria-expanded="false"><i></i><i></i><i></i></button><div class="nfp__station-list" data-nfp-station-list hidden><button type="button" class="nfp__menu-messages" data-nfp-menu-messages hidden><?php echo esc_html__('Новости', 'net-fm-player'); ?></button><button type="button" data-nfp-menu-about><?php echo esc_html__('О приложении', 'net-fm-player'); ?></button></div></div>
             </div>
 
                 <div class="nfp__vinyl-media">

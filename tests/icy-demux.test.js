@@ -17,4 +17,10 @@ for (const size of [1, 2, 3, 4, 5, 17, input.length]) {
   assert.deepEqual(metadata, [["StreamTitle='A';", 4], ["StreamTitle='Jingle';", 12]]);
 }
 assert.throws(() => new IcyDemux(0, () => {}, () => {}), TypeError);
+// First sample observed on the public UpWave 128 stream on 2026-12-03.
+assert.equal(IcyDemux.parseTitle("StreamTitle='Евротур - приход от травки';"), 'Евротур - приход от травки');
+assert.equal(IcyDemux.parseTitle("StreamTitle='Guns N' Roses - Don't Cry';"), "Guns N' Roses - Don't Cry");
+assert.equal(IcyDemux.parseTitle("StreamTitle='Don\\'t Stop';StreamUrl='https://example.test/';"), "Don't Stop");
+assert.equal(IcyDemux.parseTitle("StreamTitle='';"), '');
+assert.equal(IcyDemux.parseTitle("StreamTitle='incomplete"), null);
 console.log('ICY framing handles arbitrary chunk boundaries, empty metadata, tracks and jingles');

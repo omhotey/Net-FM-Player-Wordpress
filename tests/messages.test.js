@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const { active, validFeed, safeLink } = require('../assets/net-fm-messages.js');
+const msg = {id:'123', version:1, title:'Новости', summary:'Кратко', body:'Полный текст', pinned:false, starts_at:'2026-12-07T09:00:00Z', ends_at:'2026-12-08T09:00:00Z', stations:['upwave'], link_url:'', link_label:''};
+const start = Date.parse(msg.starts_at), end = Date.parse(msg.ends_at);
+assert.equal(validFeed({schema_version:1, messages:[msg]}), true);
+assert.equal(active(msg, 'upwave', start - 1), false);
+assert.equal(active(msg, 'upwave', start), true);
+assert.equal(active(msg, 'other', start), false);
+assert.equal(active(msg, 'upwave', end), false);
+assert.equal(active({...msg, stations:[], ends_at:null}, '', start), true);
+assert.equal(active({...msg, ends_at:'invalid'}, 'upwave', start), false);
+assert.equal(validFeed({schema_version:1, messages:[{...msg, version:0}]}), false);
+assert.equal(validFeed({schema_version:1, messages:[{...msg, stations:'all'}]}), false);
+assert.equal(validFeed({schema_version:2, messages:[]}), false);
+assert.equal(safeLink('javascript:alert(1)'), '');
+assert.equal(safeLink('https://user:password@example.test/'), '');
+assert.equal(safeLink('https://example.test/x'), 'https://example.test/x');
+console.log('Message schema, UTC boundaries, stations and links passed');
