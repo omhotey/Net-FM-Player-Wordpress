@@ -3,7 +3,7 @@
  * Plugin Name: NET FM Player for AzuraCast
  * Plugin URI: https://vibeservice.ru/
  * Description: AzuraCast and direct-stream radio player with shortcode, Gutenberg and Elementor integrations.
- * Version: 0.3.10
+ * Version: 0.3.11
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Author: Юрий Струк (omhotey)
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 final class Net_Fm_Player_Plugin
 {
-    public const VERSION = '0.3.10';
+    public const VERSION = '0.3.11';
     public const SHORTCODE = 'net_fm_player';
     public const OPTION_NAME = 'net_fm_player_options';
 

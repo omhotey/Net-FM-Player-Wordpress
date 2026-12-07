@@ -34,6 +34,7 @@ final class Net_Fm_Player_Updater
                 'description' => '<p>' . esc_html__('Радиоплеер для WordPress: станции AzuraCast, выбор станции и качества, Gutenberg и Elementor.', 'net-fm-player') . '</p>',
                 'changelog' => '<p><a href="' . esc_url(self::REPOSITORY . '/releases') . '">' . esc_html__('История выпусков на GitHub', 'net-fm-player') . '</a></p>',
             ],
+            'icons' => ['1x' => plugins_url('assets/netfm-icon.png', dirname(__DIR__) . '/net-fm-player.php')],
             'download_link' => is_array($release) ? $release['package'] : '',
         ];
     }
@@ -93,6 +94,7 @@ final class Net_Fm_Player_Updater
             'url' => self::REPOSITORY . '/releases/tag/' . $release['tag_name'],
             'package' => $package,
             'requires_php' => '8.2',
+            'icons' => ['1x' => plugins_url('assets/netfm-icon.png', dirname(__DIR__) . '/net-fm-player.php')],
         ];
     }
 }
