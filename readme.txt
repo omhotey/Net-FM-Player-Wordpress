@@ -4,7 +4,7 @@ Tags: radio, azuracast, audio, streaming, elementor
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.2
-Stable tag: 0.3.11
+Stable tag: 0.3.12
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,7 +33,7 @@ The plugin requests the configured AzuraCast Now Playing endpoint directly from 
 
 == Changelog ==
 
-= 0.3.11 =
+= 0.3.12 =
 * Сброс прочитанности сообщений при принудительном обновлении кэша браузера.
 
 = 0.3.5 =

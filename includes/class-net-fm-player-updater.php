@@ -31,7 +31,15 @@ final class Net_Fm_Player_Updater
             'requires' => '6.5',
             'requires_php' => '8.2',
             'sections' => [
-                'description' => '<p>' . esc_html__('Радиоплеер для WordPress: станции AzuraCast, выбор станции и качества, Gutenberg и Elementor.', 'net-fm-player') . '</p>',
+                'description' => '<p>' . esc_html__('Ваша радиостанция — прямо на сайте. NET FM Player помогает слушателям включить эфир, выбрать станцию и качество, узнать, что играет сейчас, и прочитать новости радио.', 'net-fm-player') . '</p>'
+                    . '<h3>' . esc_html__('Возможности плеера', 'net-fm-player') . '</h3><ul>'
+                    . '<li>' . esc_html__('Радиостанции AzuraCast и прямые аудиопотоки.', 'net-fm-player') . '</li>'
+                    . '<li>' . esc_html__('Текущий трек, исполнитель, обложка и число слушателей — когда данные доступны.', 'net-fm-player') . '</li>'
+                    . '<li>' . esc_html__('Выбор настроенных станций и вариантов качества.', 'net-fm-player') . '</li>'
+                    . '<li>' . esc_html__('Новости радио с управлением публикацией, сроками и закреплением.', 'net-fm-player') . '</li>'
+                    . '<li>' . esc_html__('Адаптация под разные экраны; размещение шорткодом, блоком Gutenberg или виджетом Elementor.', 'net-fm-player') . '</li></ul>'
+                    . '<h3>' . esc_html__('Как начать', 'net-fm-player') . '</h3><p>' . esc_html__('Настройте станции и потоки в разделе NET FM, добавьте плеер на страницу и проверьте воспроизведение.', 'net-fm-player') . '</p>'
+                    . '<p><a href="' . esc_url(self::REPOSITORY . '/blob/main/INSTALLATION-RU.md') . '">' . esc_html__('Подробная инструкция по установке', 'net-fm-player') . '</a></p>',
                 'changelog' => '<p><a href="' . esc_url(self::REPOSITORY . '/releases') . '">' . esc_html__('История выпусков на GitHub', 'net-fm-player') . '</a></p>',
             ],
             'icons' => ['1x' => plugins_url('assets/netfm-icon.png', dirname(__DIR__) . '/net-fm-player.php')],
