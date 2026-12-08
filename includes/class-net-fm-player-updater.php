@@ -38,6 +38,9 @@ final class Net_Fm_Player_Updater
                     . '<li>' . esc_html__('Выбор настроенных станций и вариантов качества.', 'net-fm-player') . '</li>'
                     . '<li>' . esc_html__('Новости радио с управлением публикацией, сроками и закреплением.', 'net-fm-player') . '</li>'
                     . '<li>' . esc_html__('Адаптация под разные экраны; размещение шорткодом, блоком Gutenberg или виджетом Elementor.', 'net-fm-player') . '</li></ul>'
+                    . '<h3>' . esc_html__('Плеер на разных экранах', 'net-fm-player') . '</h3>'
+                    . '<div style="max-width:696px"><img style="display:block;width:100%;height:auto" src="' . esc_url(plugins_url('assets/screenshots/player-wide.png?v=20261208', dirname(__DIR__) . '/net-fm-player.php')) . '" alt="' . esc_attr__('Горизонтальный плеер NET FM', 'net-fm-player') . '"></div>'
+                    . '<div style="max-width:300px;margin-top:16px"><img style="display:block;width:100%;height:auto" src="' . esc_url(plugins_url('assets/screenshots/player-vertical.png?v=20261208', dirname(__DIR__) . '/net-fm-player.php')) . '" alt="' . esc_attr__('Вертикальный плеер NET FM', 'net-fm-player') . '"></div>'
                     . '<h3>' . esc_html__('Как начать', 'net-fm-player') . '</h3><p>' . esc_html__('Настройте станции и потоки в разделе NET FM, добавьте плеер на страницу и проверьте воспроизведение.', 'net-fm-player') . '</p>'
                     . '<p><a href="' . esc_url(self::REPOSITORY . '/blob/main/INSTALLATION-RU.md') . '">' . esc_html__('Подробная инструкция по установке', 'net-fm-player') . '</a></p>',
                 'changelog' => '<p><a href="' . esc_url(self::REPOSITORY . '/releases') . '">' . esc_html__('История выпусков на GitHub', 'net-fm-player') . '</a></p>',
