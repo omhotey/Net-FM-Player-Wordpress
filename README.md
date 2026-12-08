@@ -12,6 +12,14 @@
 - Публикует новости радио: слушатель открывает сообщения в плеере, а администратор управляет их содержимым, сроками и закреплением.
 - Подстраивается под размер экрана и добавляется на страницу шорткодом, блоком Gutenberg или виджетом Elementor.
 
+## Скриншоты
+
+![Плеер NET FM](assets/screenshots/player-wide.png)
+
+![Новости и выбор станции](assets/screenshots/player-news.png)
+
+![Плеер на телефоне](assets/screenshots/player-vertical.png) ![Меню станций на телефоне](assets/screenshots/mobile-menu.png) ![Новости на телефоне](assets/screenshots/mobile-news.png)
+
 ## Как начать
 
 1. Скачайте ZIP из [последнего выпуска](https://github.com/omhotey/Net-FM-Player-Wordpress/releases/latest) и установите его в WordPress через «Плагины → Добавить плагин».
