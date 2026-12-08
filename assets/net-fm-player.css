@@ -1672,3 +1672,5 @@
 .nfp .nfp__about-actions .nfp__about-donate:hover { background: #116f3d !important; color: #fff !important; }
 .nfp .nfp__about-actions .nfp__about-donate:active { background: #0e6034 !important; }
 .nfp .nfp__about-heart { flex: 0 0 20px; width: 20px; font-size: 22px; line-height: 1; text-align: center; }
+/* Unread news is marked on the menu button in every player layout. */
+.nfp .nfp__menu-slot.has-unread::after { content: '' !important; position: absolute !important; top: -3px !important; right: -3px !important; width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #19bc62 !important; border: 2px solid #e8ddc8 !important; box-shadow: 0 0 8px rgba(25,188,98,.5) !important; }
