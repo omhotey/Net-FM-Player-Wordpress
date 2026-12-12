@@ -224,6 +224,16 @@
       var width = root.getBoundingClientRect().width;
       root.classList.toggle('is-narrow', width <= 420);
       scheduleTitleMeasure();
+      measureStationLabel();
+    }
+
+    function measureStationLabel() {
+      if (!stationLabel || !stationLabel.parentElement) return;
+      var box = stationLabel.parentElement;
+      var distance = Math.max(0, Math.ceil(stationLabel.scrollWidth - box.clientWidth));
+      box.style.setProperty('--nfp-station-distance', distance + 'px');
+      box.style.setProperty('--nfp-station-duration', Math.max(5, distance / 25 + 3) + 's');
+      box.classList.toggle('is-overflowing', distance > 1);
     }
 
     function scheduleTitleMeasure() {
@@ -1673,7 +1683,7 @@
           currentStationName = config.stationLabelOverride
             ? config.stationLabel
             : (data.station && data.station.name ? data.station.name : config.stationLabel);
-          if (stationLabel) stationLabel.textContent = currentStationName;
+          if (stationLabel) { stationLabel.textContent = currentStationName; measureStationLabel(); }
           setStationPlaceholderName();
           setLiveStatus(typeof data.is_online === 'boolean' ? (data.is_online ? 'live' : 'offline') : 'unknown', typeof data.is_online === 'boolean' ? ((data.is_online ? 'В эфире ' : 'Нет эфира: ') + currentStationName) : 'Состояние эфира неизвестно');
           count.textContent = data.listeners && data.listeners.current != null

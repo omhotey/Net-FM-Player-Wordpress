@@ -1625,7 +1625,8 @@
 .nfp--layout-vertical .nfp__messages-panel { top: calc(clamp(18px, 4vw, 28px) + 48px) !important; height: min(380px, calc(100cqi - 34px), calc(100% - clamp(18px, 4vw, 28px) - 48px)) !important; }
 
 /* In stacked layouts messages occupy the player and are opened from its menu. */
-.nfp .nfp__single-menu, .nfp .nfp__menu-messages, .nfp .nfp__menu-messages[hidden] { display: none !important; }
+.nfp .nfp__single-menu, .nfp .nfp__menu-messages:not([hidden]) { display: block !important; }
+.nfp .nfp__menu-messages[hidden] { display: none !important; }
 @container nfp-player (max-width: 640px) {
   .nfp .nfp__single-menu { display: block !important; }
   .nfp .nfp__menu-messages:not([hidden]) { display: block !important; }
@@ -1674,3 +1675,9 @@
 .nfp .nfp__about-heart { flex: 0 0 20px; width: 20px; font-size: 22px; line-height: 1; text-align: center; }
 /* Unread news is marked on the menu button in every player layout. */
 .nfp .nfp__menu-slot.has-unread::after { content: '' !important; position: absolute !important; top: -3px !important; right: -3px !important; width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #19bc62 !important; border: 2px solid #e8ddc8 !important; box-shadow: 0 0 8px rgba(25,188,98,.5) !important; }
+.nfp .nfp__about-dialog[open] { position: fixed !important; inset: auto !important; left: var(--nfp-about-x) !important; top: var(--nfp-about-y) !important; transform: translate(-50%, -50%) !important; margin: 0 !important; width: min(450px, var(--nfp-about-width)) !important; max-height: var(--nfp-about-height) !important; }
+.nfp .nfp__station-label { text-overflow: clip !important; }
+.nfp .nfp__station-label-text { display: inline-block !important; width: max-content !important; }
+.nfp .nfp__station-label.is-overflowing .nfp__station-label-text { animation: nfp-station-scroll var(--nfp-station-duration) ease-in-out infinite alternate !important; }
+@keyframes nfp-station-scroll { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(calc(-1 * var(--nfp-station-distance))); } }
+@media (prefers-reduced-motion: reduce) { .nfp .nfp__station-label.is-overflowing .nfp__station-label-text { animation: none !important; } }

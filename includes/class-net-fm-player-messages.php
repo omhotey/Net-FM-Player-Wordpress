@@ -8,12 +8,14 @@ final class Net_Fm_Player_Messages
     private const PREFIX = '_nfp_message_';
 
     private static function safe_url($value) {
+        if (strlen(trim((string) $value)) > 2048) return '';
         $url = esc_url_raw(trim((string) $value), ['https']);
         $parts = $url ? wp_parse_url($url) : false;
         return is_array($parts) && ($parts['scheme'] ?? '') === 'https' && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']) ? $url : '';
     }
 
     private static function image_url($value) {
+        if (strlen(trim((string) $value)) > 2048) return '';
         $url = esc_url_raw(trim((string) $value), ['https', 'http']);
         $parts = $url ? wp_parse_url($url) : false;
         if (!is_array($parts) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) return '';
@@ -171,8 +173,11 @@ final class Net_Fm_Player_Messages
         $ids = [];
         foreach (array_filter(array_map('sanitize_key', explode(',', (string) $value))) as $id) {
             $shortcode = sanitize_key($stations[$id]['station_shortcode'] ?? '');
-            $ids[] = $shortcode !== '' ? $shortcode : $id;
+            $public_id = $shortcode !== '' ? $shortcode : $id;
+            if (preg_match('/\A[a-z0-9_-]{1,128}\z/D', $public_id)) $ids[] = $public_id;
         }
+        // An invalid selection must never turn into an announcement for all stations.
+        if (!$ids && trim((string) $value) !== '') return ['__none__'];
         return array_values(array_unique($ids));
     }
 
@@ -196,10 +201,12 @@ final class Net_Fm_Player_Messages
             $get = static function ($key) use ($post) { return (string) get_post_meta($post->ID, self::PREFIX . $key, true); };
             $starts = self::date_value($get('starts_at')); $ends = self::date_value($get('ends_at'));
             if ($starts === false || $ends === false || ($starts !== null && $starts > $now) || ($ends !== null && $ends <= $now) || ($starts !== null && $ends !== null && $starts >= $ends)) { continue; }
+            $title = wp_html_excerpt(sanitize_text_field($post->post_title), 160);
+            if (trim($title) === '') { continue; }
             $url = self::safe_url($get('link_url')); $label = wp_html_excerpt(sanitize_text_field($get('link_label')), 80);
             $messages[] = [
                 'id' => (string) $post->ID, 'version' => max(1, (int) $get('version')),
-                'title' => wp_html_excerpt(sanitize_text_field($post->post_title), 160),
+                'title' => $title,
                 'summary' => wp_html_excerpt(sanitize_text_field($post->post_excerpt), 300),
                 'body' => wp_html_excerpt(sanitize_textarea_field(wp_strip_all_tags($post->post_content)), 5000),
                 'body_html' => wp_kses(wp_check_invalid_utf8(substr($post->post_content, 0, 20000), true), ['p'=>[], 'br'=>[], 'strong'=>[], 'b'=>[], 'em'=>[], 'i'=>[], 'ul'=>[], 'ol'=>[], 'li'=>[], 'a'=>['href'=>true], 'img'=>['src'=>true, 'alt'=>true]], ['https', 'http']),

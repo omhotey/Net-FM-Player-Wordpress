@@ -11,15 +11,19 @@
     return Number.isFinite(start) && (end === Infinity || Number.isFinite(end)) && start <= now && now < end &&
       (message.stations.length === 0 || (station && message.stations.indexOf(station) !== -1));
   }
-  function validFeed(feed) {
-    return !!(feed && feed.schema_version === 1 && Array.isArray(feed.messages) && feed.messages.length <= 50 && feed.messages.every(function (m) {
+  function parseFeed(feed) {
+    if (!feed || feed.schema_version !== 1 || !Array.isArray(feed.messages) || feed.messages.length > 50) return null;
+    var messages = feed.messages.filter(function (m) {
       return m && typeof m.id === 'string' && /^\d+$/.test(m.id) && Number.isSafeInteger(m.version) && m.version > 0 &&
-        typeof m.title === 'string' && m.title.length <= 320 && typeof m.summary === 'string' && m.summary.length <= 600 &&
+        typeof m.title === 'string' && !!m.title.trim() && m.title.length <= 320 && typeof m.summary === 'string' && m.summary.length <= 600 &&
         typeof m.body === 'string' && m.body.length <= 10000 && typeof m.link_url === 'string' && typeof m.link_label === 'string' &&
-        typeof m.pinned === 'boolean' && typeof m.starts_at === 'string' && (m.ends_at === null || typeof m.ends_at === 'string') &&
+        typeof m.pinned === 'boolean' && typeof m.starts_at === 'string' && Number.isFinite(Date.parse(m.starts_at)) &&
+        (m.ends_at === null || (typeof m.ends_at === 'string' && Number.isFinite(Date.parse(m.ends_at)))) &&
         Array.isArray(m.stations) && m.stations.length <= 50 && m.stations.every(function (id) { return typeof id === 'string' && /^[a-z0-9_-]+$/.test(id); });
-    }));
+    });
+    return feed.messages.length && !messages.length ? null : { schema_version: 1, messages: messages };
   }
+  function validFeed(feed) { return parseFeed(feed) !== null; }
   function safeLink(url) {
     try { var parsed = new URL(url); return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? parsed.href : ''; }
     catch (_) { return ''; }
@@ -28,7 +32,7 @@
     var doc = win.document, players = [], feed = { schema_version: 1, messages: [] }, read = {}, url = '', fetching = false;
     function load(key, fallback) { try { return JSON.parse(win.localStorage.getItem(key)) || fallback; } catch (_) { return fallback; } }
     function save(key, value) { try { win.localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* Private browsing still works for this page. */ } }
-    var stored = load(CACHE, null); if (validFeed(stored)) feed = stored;
+    var stored = parseFeed(load(CACHE, null)); if (stored) feed = stored;
     var savedRead = load(READ, {}); if (savedRead && typeof savedRead === 'object' && !Array.isArray(savedRead)) read = savedRead;
     // A changed private cache marker means the browser fetched the marker anew.
     // Missing storage or marker leaves existing read state untouched.
@@ -61,7 +65,6 @@
     }
     function updateUnread(p) {
       var unread = feed.messages.some(function (m) { return active(m, p.station, Date.now()) && !read[key(m)]; });
-      p.toggle.classList.toggle('has-unread', unread);
       if (p.menuMessages) { p.menuMessages.classList.toggle('has-unread', unread); p.menuMessages.setAttribute('aria-label', unread ? 'Новости, есть непрочитанные' : 'Новости'); }
       if (p.menuToggle) { p.menuToggle.classList.toggle('has-unread', unread); p.menuToggle.setAttribute('aria-label', unread ? 'Меню, есть новые сообщения' : 'Меню'); }
     }
@@ -70,11 +73,10 @@
       return items.filter(function (m) { return m.pinned; }).concat(items.filter(function (m) { return !m.pinned; }));
     }
     function render(p) {
-      var items = visible(p), current = feed.messages.some(function (m) { return active(m, p.station, Date.now()); });
+      var items = visible(p);
       updateUnread(p);
       p.newTab.setAttribute('aria-pressed', String(p.view === 'new')); p.readTab.setAttribute('aria-pressed', String(p.view === 'read'));
-      p.toggle.hidden = !current && p.panel.hidden;
-      if (p.menuMessages) p.menuMessages.hidden = !current;
+      if (p.menuMessages) p.menuMessages.hidden = false;
       var scrollTop = p.list.scrollTop;
       p.list.replaceChildren();
       if (!items.length) { var empty = doc.createElement('p'); empty.className = 'nfp__messages-empty'; empty.textContent = p.view === 'read' ? 'Пока нет прочитанных сообщений' : 'Новых сообщений нет'; p.list.appendChild(empty); }
@@ -104,7 +106,7 @@
     function init(player) {
       if (!player || player.hasAttribute('data-nfp-messages-ready')) return;
       var box = player.querySelector('[data-nfp-messages]'); if (!box) return;
-      var p = { root: player, station: player.getAttribute('data-nfp-station-id') || '', toggle: box.querySelector('[data-nfp-messages-toggle]'), panel: box.querySelector('[data-nfp-messages-panel]'), list: box.querySelector('[data-nfp-messages-list]'), newTab: box.querySelector('[data-nfp-messages-new]'), readTab: box.querySelector('[data-nfp-messages-read]'), view: 'new', opened: {}, expanded: {} };
+      var p = { root: player, station: player.getAttribute('data-nfp-station-id') || '', panel: box.querySelector('[data-nfp-messages-panel]'), list: box.querySelector('[data-nfp-messages-list]'), newTab: box.querySelector('[data-nfp-messages-new]'), readTab: box.querySelector('[data-nfp-messages-read]'), view: 'new', opened: {}, expanded: {} };
       p.menuToggle = player.querySelector('[data-nfp-menu-toggle]'); p.menuMessages = player.querySelector('[data-nfp-menu-messages]');
       player.setAttribute('data-nfp-messages-ready', '1'); players.push(p); if (!url) url = player.getAttribute('data-nfp-messages-url') || '';
       function selectView(view) { p.view = view; p.opened = {}; p.expanded = {}; p.list.scrollTop = 0; render(p); }
@@ -114,7 +116,7 @@
         var menu = player.querySelector('[data-nfp-station-list]'); if (menu) menu.hidden = true;
         if (p.menuToggle) p.menuToggle.setAttribute('aria-expanded', 'false');
         player.classList.remove('is-station-menu-open');
-        if (p.panel.hidden) p.toggle.click();
+        if (p.panel.hidden) { p.panel.hidden = false; player.classList.add('is-messages-open'); selectView('new'); box.querySelector('[data-nfp-messages-close]').focus(); refresh(); }
       });
       var about = player.querySelector('[data-nfp-menu-about]');
       if (about) about.addEventListener('click', function () {
@@ -133,7 +135,17 @@
         var actions = doc.createElement('div'); actions.className = 'nfp__about-actions'; var donate = doc.createElement('a'); donate.className = 'nfp__about-donate'; donate.href = 'https://donate.stream/radiodonate'; donate.target = '_blank'; donate.rel = 'noopener noreferrer'; var heart = doc.createElement('span'); heart.className = 'nfp__about-heart'; heart.setAttribute('aria-hidden', 'true'); heart.textContent = '♥'; var donateLabel = doc.createElement('span'); donateLabel.textContent = 'Отправить донат'; donate.appendChild(heart); donate.appendChild(donateLabel); actions.appendChild(donate);
         dialog.appendChild(heading); dialog.appendChild(version); dialog.appendChild(website); dialog.appendChild(copy); dialog.appendChild(thanks); dialog.appendChild(actions); player.appendChild(dialog);
         close.addEventListener('click', function () { dialog.close(); });
-        dialog.addEventListener('close', function () { dialog.remove(); if (p.menuToggle) p.menuToggle.focus(); });
+        function positionDialog() {
+          var rect = player.getBoundingClientRect();
+          var left = Math.max(0, rect.left), right = Math.min(win.innerWidth, rect.right);
+          var top = Math.max(0, rect.top), bottom = Math.min(win.innerHeight, rect.bottom);
+          dialog.style.setProperty('--nfp-about-x', ((left + right) / 2) + 'px');
+          dialog.style.setProperty('--nfp-about-y', ((top + bottom) / 2) + 'px');
+          dialog.style.setProperty('--nfp-about-width', Math.max(0, right - left - 24) + 'px');
+          dialog.style.setProperty('--nfp-about-height', Math.max(0, bottom - top - 24) + 'px');
+        }
+        dialog.addEventListener('close', function () { win.removeEventListener('resize', positionDialog); win.removeEventListener('scroll', positionDialog, true); dialog.remove(); if (p.menuToggle) p.menuToggle.focus(); });
+        positionDialog(); win.addEventListener('resize', positionDialog); win.addEventListener('scroll', positionDialog, true);
         dialog.showModal(); close.focus();
       });
       var stationList = player.querySelector('[data-nfp-station-list]');
@@ -153,8 +165,7 @@
         win.clearTimeout(scrollTimer);
         scrollTimer = win.setTimeout(function () { p.list.classList.remove('is-scrolling'); }, 900);
       }, { passive: true });
-      p.toggle.addEventListener('click', function () { p.panel.hidden = !p.panel.hidden; p.toggle.setAttribute('aria-expanded', String(!p.panel.hidden)); player.classList.toggle('is-messages-open', !p.panel.hidden); if (!p.panel.hidden) { selectView('new'); refresh(); } else { p.opened = {}; p.expanded = {}; render(p); } });
-      box.querySelector('[data-nfp-messages-close]').addEventListener('click', function () { p.panel.hidden = true; p.toggle.setAttribute('aria-expanded', 'false'); player.classList.remove('is-messages-open'); p.opened = {}; p.expanded = {}; render(p); var toggleVisible = !p.toggle.hidden && (!win.getComputedStyle || win.getComputedStyle(p.toggle).display !== 'none'); var next = toggleVisible ? p.toggle : (p.menuToggle || player.querySelector('[data-nfp-toggle]')); if (next) next.focus(); });
+      box.querySelector('[data-nfp-messages-close]').addEventListener('click', function () { p.panel.hidden = true; player.classList.remove('is-messages-open'); p.opened = {}; p.expanded = {}; render(p); var next = p.menuToggle || player.querySelector('[data-nfp-toggle]'); if (next) next.focus(); });
       box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.panel.hidden) { e.preventDefault(); box.querySelector('[data-nfp-messages-close]').click(); } });
       render(p);
     }
@@ -165,7 +176,7 @@
       var timeout = controller ? win.setTimeout(function () { controller.abort(); }, 8000) : null;
       fetch(url, { credentials: 'omit', cache: 'no-store', signal: controller ? controller.signal : undefined })
         .then(function (response) { if (!response.ok) throw new Error('feed unavailable'); return response.json(); })
-        .then(function (data) { if (!validFeed(data)) return; var changed = JSON.stringify(feed.messages) !== JSON.stringify(data.messages); feed = data; save(CACHE, feed); if (changed) redraw(); })
+        .then(function (data) { var parsed = parseFeed(data); if (!parsed) return; var changed = JSON.stringify(feed.messages) !== JSON.stringify(parsed.messages); feed = parsed; save(CACHE, feed); if (changed) redraw(); })
         .catch(function () { redraw(); }).finally(function () { if (timeout) win.clearTimeout(timeout); fetching = false; });
     }
     function boot() {
@@ -179,5 +190,5 @@
     }
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
   }
-  return { active: active, validFeed: validFeed, safeLink: safeLink, start: start };
+  return { active: active, validFeed: validFeed, parseFeed: parseFeed, safeLink: safeLink, start: start };
 }));
