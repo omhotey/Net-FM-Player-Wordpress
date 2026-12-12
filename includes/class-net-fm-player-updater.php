@@ -9,11 +9,41 @@ final class Net_Fm_Player_Updater
     private const REPOSITORY = 'https://github.com/omhotey/Net-FM-Player-Wordpress';
     private const API = 'https://api.github.com/repos/omhotey/Net-FM-Player-Wordpress/releases/latest';
     private const CACHE_KEY = 'net_fm_player_github_release';
+    private const CRON_HOOK = 'net_fm_player_check_release';
 
     public static function register()
     {
         add_filter('update_plugins_github.com', [__CLASS__, 'check'], 10, 4);
         add_filter('plugins_api', [__CLASS__, 'plugin_information'], 10, 3);
+        add_action('init', [__CLASS__, 'schedule_check']);
+        add_action(self::CRON_HOOK, [__CLASS__, 'refresh_update_indicator']);
+    }
+
+    public static function schedule_check()
+    {
+        if (!wp_next_scheduled(self::CRON_HOOK)) {
+            wp_schedule_event(time() + 60, 'hourly', self::CRON_HOOK);
+        }
+    }
+
+    public static function refresh_update_indicator()
+    {
+        $file = plugin_basename(dirname(__DIR__) . '/net-fm-player.php');
+        $release = self::check(false, [], $file, []);
+        if (!is_array($release)) return;
+        $state = get_site_transient('update_plugins');
+        if (!is_object($state)) $state = new stdClass();
+        if (!isset($state->response) || !is_array($state->response)) $state->response = [];
+        if (!isset($state->no_update) || !is_array($state->no_update)) $state->no_update = [];
+        if (version_compare($release['version'], Net_Fm_Player_Plugin::VERSION, '>')) {
+            $release['plugin'] = $file;
+            $release['new_version'] = $release['version'];
+            $state->response[$file] = (object) $release;
+            unset($state->no_update[$file]);
+        } else {
+            unset($state->response[$file]);
+        }
+        set_site_transient('update_plugins', $state);
     }
 
     public static function plugin_information($result, $action, $args)
